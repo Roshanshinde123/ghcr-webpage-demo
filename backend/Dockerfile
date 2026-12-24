@@ -2,17 +2,25 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-# Copy package files and install dependencies
+# Copy root workspace config and package files
 COPY package*.json ./
-RUN npm install
+COPY shared/package.json ./shared/
+COPY backend/package.json ./backend/
 
-# Copy Prisma schema and generate client
-COPY prisma ./prisma
+# Install workspace dependencies
+RUN npm ci
+
+# Copy shared and backend source code
+COPY shared ./shared
+COPY backend ./backend
+
+# Generate Prisma client and build shared + backend
+WORKDIR /app/backend
 RUN npx prisma generate
+WORKDIR /app
+RUN npm run build --workspace=shared
+RUN npm run build --workspace=backend
 
-# Copy source and build TypeScript
-COPY . .
-RUN npm run build
-
+WORKDIR /app/backend
 EXPOSE 5000
 CMD ["sh", "-c", "npx prisma migrate deploy && node dist/index.js"]
