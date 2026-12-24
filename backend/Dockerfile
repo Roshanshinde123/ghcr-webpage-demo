@@ -1,23 +1,24 @@
 FROM node:20-alpine
 
+# Install OpenSSL required by Prisma on Alpine
+RUN apk add --no-cache openssl
+
 WORKDIR /app
 
-# Copy root workspace config and package files
+# Copy root workspace config, package files, and Prisma schema BEFORE npm ci
 COPY package*.json ./
 COPY shared/package.json ./shared/
 COPY backend/package.json ./backend/
+COPY backend/prisma ./backend/prisma
 
-# Install workspace dependencies
+# Install workspace dependencies (now prisma generate finds schema.prisma)
 RUN npm ci
 
 # Copy shared and backend source code
 COPY shared ./shared
 COPY backend ./backend
 
-# Generate Prisma client and build shared + backend
-WORKDIR /app/backend
-RUN npx prisma generate
-WORKDIR /app
+# Build shared and backend workspaces
 RUN npm run build --workspace=shared
 RUN npm run build --workspace=backend
 
