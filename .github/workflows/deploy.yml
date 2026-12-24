@@ -87,6 +87,7 @@ jobs:
           key: ${{ secrets.SERVER_SSH_KEY }}
           source: "docker-compose.yml"
           target: "~/app"
+          debug: true
 
       - name: Deploy on EC2 via SSH
         uses: appleboy/ssh-action@v1
