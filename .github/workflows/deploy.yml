@@ -36,10 +36,11 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: Install root deps & build frontend
-        run: |
-          npm ci
-          cd frontend && npm run build
+      - - name: Install root deps & build shared + frontend
+          run: |
+            npm ci
+            npm run build --workspace=shared
+            npm run build --workspace=frontend
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
