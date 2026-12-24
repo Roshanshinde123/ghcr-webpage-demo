@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - DBapplication
   workflow_dispatch:
 
 permissions:
